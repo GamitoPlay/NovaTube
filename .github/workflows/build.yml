@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,14 +19,24 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
 
       - name: Compilar APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Guardar APK
+      - name: Guardar APK (aba Actions)
         uses: actions/upload-artifact@v4
         with:
           name: NovaTube-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar APK em Releases (download direto)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk NovaTube.apk
+          gh release delete apk-atual --cleanup-tag --yes || true
+          gh release create apk-atual NovaTube.apk --target "${{ github.sha }}" \
+            --title "NovaTube (APK mais recente)" \
+            --notes "APK gerado automaticamente. Baixe o NovaTube.apk abaixo."
