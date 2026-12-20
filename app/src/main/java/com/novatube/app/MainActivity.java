@@ -28,6 +28,9 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private FrameLayout root;
+    private static final int REQ_FILE = 41;
+    private ValueCallback<Uri[]> fileCb;   // Android 5+
+    private ValueCallback<Uri> fileCbOld;  // Android 4.4
     private View customView;
     private WebChromeClient.CustomViewCallback customCallback;
 
@@ -46,6 +49,8 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
         if (Build.VERSION.SDK_INT >= 17) {
             s.setMediaPlaybackRequiresUserGesture(false);
         }
@@ -84,6 +89,38 @@ public class MainActivity extends Activity {
             @Override
             public void onHideCustomView() {
                 hideCustom();
+            }
+
+            // Botao "Adicionar videos" da aba Meus videos (Android 5+)
+            @Override
+            public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) {
+                    fileCb.onReceiveValue(null);
+                }
+                fileCb = cb;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_FILE);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+
+            // Mesmo botao no Android 4.4 (metodo oculto do WebView, sem @Override)
+            public void openFileChooser(ValueCallback<Uri> cb, String acceptType, String capture) {
+                if (fileCbOld != null) {
+                    fileCbOld.onReceiveValue(null);
+                }
+                fileCbOld = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("video/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "Escolher video"), REQ_FILE);
+                } catch (Exception e) {
+                    fileCbOld = null;
+                }
             }
         });
 
@@ -148,17 +185,30 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE) {
+            if (fileCb != null) {
+                Uri[] r = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                fileCb.onReceiveValue(r);
+                fileCb = null;
+            }
+            if (fileCbOld != null) {
+                Uri u = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+                fileCbOld.onReceiveValue(u);
+                fileCbOld = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
     public void onBackPressed() {
         if (customView != null) {
             hideCustom();
             return;
         }
-        String js = "(function(){"
-                + "var p=document.getElementById('player');"
-                + "if(p&&p.style.display==='block'){document.getElementById('bback').click();return 'y'}"
-                + "var s=document.getElementById('setup');"
-                + "if(s&&s.style.display==='block'){document.getElementById('bclose').click();return 'y'}"
-                + "return 'n'})()";
+        String js = "(function(){return (window.ntBack&&window.ntBack())?'y':'n'})()";
         if (Build.VERSION.SDK_INT < 19) {
             finish();
             return;

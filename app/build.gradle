@@ -11,8 +11,8 @@ android {
         // 19 = Android 4.4. Muda aqui se quiser (21 = Android 5.0).
         minSdk 19
         targetSdk 34
-        versionCode 2
-        versionName '2.0'
+        versionCode 3
+        versionName '3.0'
     }
 
     // Chave de assinatura FIXA (app/debug.keystore). Assim cada APK novo gerado no
