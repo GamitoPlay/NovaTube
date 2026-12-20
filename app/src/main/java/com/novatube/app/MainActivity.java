@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,9 +20,11 @@ import java.io.InputStream;
 
 public class MainActivity extends Activity {
 
-    // Origem "fake" em https: o player do YouTube exige uma origem valida
-    // (abrir como file:// costuma dar erro de embed).
-    private static final String BASE_URL = "https://novatube.app/";
+    // A pagina (assets/index.html) e carregada com esta origem real em https.
+    // O player do YouTube so toca quando a pagina tem uma origem https valida
+    // (abrir como file:// da erro 150/153). Se voce hospedar em outro endereco,
+    // troque aqui.
+    private static final String BASE_URL = "https://gamitoplay.github.io/NovaTube/";
 
     private WebView web;
     private FrameLayout root;
@@ -33,9 +36,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF05060A);
+        root.setBackgroundColor(0xFF262624);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF05060A);
+        web.setBackgroundColor(0xFF262624);
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -49,16 +52,17 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient() {
             @Override
+            @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                if (url.startsWith(BASE_URL) || url.startsWith("about:")) {
-                    return false;
+                return handleUrl(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                if (!request.isForMainFrame()) {
+                    return false; // iframes (player do YouTube) ficam dentro do app
                 }
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception e) {
-                    // sem app para abrir o link
-                }
-                return true;
+                return handleUrl(request.getUrl().toString());
             }
         });
 
@@ -84,6 +88,21 @@ public class MainActivity extends Activity {
         });
 
         web.loadDataWithBaseURL(BASE_URL, readAsset("index.html"), "text/html", "UTF-8", null);
+    }
+
+    /** true = o app tratou (abriu fora); false = continua dentro do WebView. */
+    private boolean handleUrl(String url) {
+        if (url.startsWith(BASE_URL) || url.startsWith("about:") || url.startsWith("data:")
+                || url.contains("youtube.com/embed/") || url.contains("youtube-nocookie.com/embed/")
+                || url.contains("youtube.com/iframe_api") || url.contains("ytimg.com")) {
+            return false;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            // sem app para abrir o link
+        }
+        return true;
     }
 
     private void hideCustom() {
@@ -124,7 +143,7 @@ public class MainActivity extends Activity {
             in.close();
             return out.toString("UTF-8");
         } catch (Exception e) {
-            return "<html><body style='background:#05060a;color:#fff'>Erro ao abrir o app.</body></html>";
+            return "<html><body style='background:#262624;color:#fff'>Erro ao abrir o app.</body></html>";
         }
     }
 
@@ -140,6 +159,10 @@ public class MainActivity extends Activity {
                 + "var s=document.getElementById('setup');"
                 + "if(s&&s.style.display==='block'){document.getElementById('bclose').click();return 'y'}"
                 + "return 'n'})()";
+        if (Build.VERSION.SDK_INT < 19) {
+            finish();
+            return;
+        }
         web.evaluateJavascript(js, new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String v) {
