@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="utf-8">
+<title>NovaTube</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px}
+a{text-decoration:none}
+#h1{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:10px 12px 4px 12px}
+#logo{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:bold;cursor:pointer;-webkit-box-flex:1;-ms-flex:1;flex:1;white-space:nowrap}
+#h2{display:-webkit-box;display:-ms-flexbox;display:flex;padding:6px 12px 10px 12px}
+#q{-webkit-box-flex:1;-ms-flex:1;flex:1;min-width:0;height:40px;padding:0 16px;font-size:15px;outline:none;border-radius:20px;border-width:1px;border-style:solid}
+.btn{height:36px;padding:0 14px;margin-left:6px;font-size:13px;cursor:pointer;border-radius:18px;border-width:1px;border-style:solid;white-space:nowrap}
+#h2 .btn{height:40px;border-radius:20px;padding:0 18px}
+#tabs{white-space:nowrap;overflow-x:auto;padding:4px 12px 10px 12px}
+.tab{display:inline-block;padding:7px 14px;margin-right:6px;font-size:13px;border-radius:16px;cursor:pointer}
+#fbanner{display:none;margin:4px 12px 8px 12px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.4;border-width:1px;border-style:solid}
+#main{padding:4px 8px 30px 8px;max-width:1400px;margin:0 auto}
+#status{padding:24px;text-align:center;font-size:14px}
+.card{display:inline-block;vertical-align:top;width:24%;padding:6px;cursor:pointer}
+@media (max-width:1000px){.card{width:33.33%}}
+@media (max-width:700px){.card{width:50%}}
+@media (max-width:420px){.card{width:100%}}
+.thumb{position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden}
+.thumb img{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.ct{font-size:14px;line-height:1.35;margin-top:8px;height:38px;overflow:hidden}
+.cc{font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chan .thumb{width:60%;margin:0 auto;padding-top:60%;border-radius:50%}
+.chan .ct{text-align:center;height:auto;margin-top:10px}
+#player{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto}
+#pbar{height:48px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:0 10px}
+#pbar .btn{margin:0}
+#ptitle{-webkit-box-flex:1;-ms-flex:1;flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 12px}
+#wrap{position:relative;width:100%;max-width:1100px;margin:0 auto;background:#000}
+#wrap.fs{position:fixed;top:0;left:0;right:0;bottom:0;max-width:none;z-index:60}
+#ratio{width:100%;padding-top:56.25%}
+#wrap.fs #ratio{padding-top:0;height:100%}
+#yt,#yt iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+#shield{position:absolute;top:0;left:0;right:0;bottom:46px;z-index:5;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#perr{display:none;position:absolute;top:0;left:0;right:0;bottom:46px;z-index:7;background:rgba(0,0,0,.88);color:#fff;text-align:center;padding:18px;overflow:auto;font-size:14px;line-height:1.5}
+#perr .box2{margin-top:6%}
+#perr a{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:18px;background:#d97757;color:#fff;font-size:14px}
+#ctrl{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:8;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:0 6px}
+.cb{background:none;border:0;font-size:13px;min-width:44px;height:40px;cursor:pointer;border-radius:20px}
+#seek{-webkit-box-flex:1;-ms-flex:1;flex:1;min-width:0;margin:0 8px;height:20px}
+#time{font-size:11px;white-space:nowrap;margin-right:4px}
+#vol{width:70px;margin:0 4px}
+@media (max-width:560px){#vol{display:none}}
+#pinfo{padding:14px 12px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.4}
+#setup{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:80;overflow-y:auto;padding:16px}
+#setup .box{max-width:600px;margin:20px auto;padding:20px;border-radius:16px;border-width:1px;border-style:solid}
+#setup h3{margin:0 0 12px 0;font-family:Georgia,"Times New Roman",serif;font-size:20px}
+#setup li{margin-bottom:8px;font-size:13px;line-height:1.45}
+#setup label{display:block;font-size:13px;margin-top:10px}
+#setup input{width:100%;height:38px;margin:4px 0 6px 0;padding:0 10px;border-radius:10px;border-width:1px;border-style:solid;font-size:13px}
+#setup .hint{font-size:12px;margin:0 0 6px 0;line-height:1.4}
+#setup .btn{margin:10px 8px 0 0}
+
+html.dark body{background:#262624;color:#faf9f5}
+html.dark a{color:#d97757}
+html.dark #logo{color:#faf9f5} html.dark #logo span{color:#d97757}
+html.dark #q{background:#30302e;color:#faf9f5;border-color:#46453f}
+html.dark #q:focus{border-color:#d97757}
+html.dark .btn{background:#30302e;color:#faf9f5;border-color:#46453f}
+html.dark .btn:hover{background:#3b3a37}
+html.dark .btn.pri{background:#d97757;color:#ffffff;border-color:#d97757}
+html.dark .btn.pri:hover{background:#d97757;opacity:.9}
+html.dark .tab{background:#30302e;color:#a8a69c}
+html.dark .tab:hover{background:#3b3a37}
+html.dark .tab.on{background:#faf9f5;color:#262624}
+html.dark #fbanner{background:#33302a;color:#faf9f5;border-color:#46453f}
+html.dark .thumb{background:#3b3a37}
+html.dark .card:hover .thumb{box-shadow:0 0 0 2px #d97757}
+html.dark .ct{color:#faf9f5}
+html.dark .cc,html.dark #status,html.dark #pinfo,html.dark #time,html.dark #setup .hint{color:#a8a69c}
+html.dark #player{background:#262624}
+html.dark #pbar{background:#1f1e1d;border-bottom:1px solid #46453f}
+html.dark #ptitle{color:#faf9f5}
+html.dark #ctrl{background:#1f1e1d;border-top:1px solid #46453f}
+html.dark .cb{color:#faf9f5} html.dark .cb:hover{background:#3b3a37}
+html.dark #setup{background:rgba(0,0,0,.6)}
+html.dark #setup .box{background:#30302e;border-color:#46453f;color:#faf9f5}
+html.dark #setup input{background:#262624;color:#faf9f5;border-color:#46453f}
+html.dark code{background:#3b3a37;padding:1px 5px;border-radius:5px}
+
+html.light body{background:#faf9f5;color:#1f1e1d}
+html.light a{color:#c6613f}
+html.light #logo{color:#1f1e1d} html.light #logo span{color:#c6613f}
+html.light #q{background:#ffffff;color:#1f1e1d;border-color:#dedad0}
+html.light #q:focus{border-color:#c6613f}
+html.light .btn{background:#ffffff;color:#1f1e1d;border-color:#dedad0}
+html.light .btn:hover{background:#f0eee6}
+html.light .btn.pri{background:#c6613f;color:#ffffff;border-color:#c6613f}
+html.light .btn.pri:hover{background:#c6613f;opacity:.9}
+html.light .tab{background:#ffffff;color:#6b6a64}
+html.light .tab:hover{background:#f0eee6}
+html.light .tab.on{background:#1f1e1d;color:#faf9f5}
+html.light #fbanner{background:#f6efe0;color:#1f1e1d;border-color:#dedad0}
+html.light .thumb{background:#f0eee6}
+html.light .card:hover .thumb{box-shadow:0 0 0 2px #c6613f}
+html.light .ct{color:#1f1e1d}
+html.light .cc,html.light #status,html.light #pinfo,html.light #time,html.light #setup .hint{color:#6b6a64}
+html.light #player{background:#faf9f5}
+html.light #pbar{background:#ffffff;border-bottom:1px solid #dedad0}
+html.light #ptitle{color:#1f1e1d}
+html.light #ctrl{background:#ffffff;border-top:1px solid #dedad0}
+html.light .cb{color:#1f1e1d} html.light .cb:hover{background:#f0eee6}
+html.light #setup{background:rgba(0,0,0,.6)}
+html.light #setup .box{background:#ffffff;border-color:#dedad0;color:#1f1e1d}
+html.light #setup input{background:#faf9f5;color:#1f1e1d;border-color:#dedad0}
+html.light code{background:#f0eee6;padding:1px 5px;border-radius:5px}
+
+</style>
+</head>
+<body>
+<div id="h1">
+  <div id="logo">Nova<span>Tube</span></div>
+  <button class="btn" id="btheme">Tema</button>
+  <button class="btn" id="blogin">Entrar</button>
+  <button class="btn" id="bcfg">Config</button>
+</div>
+<div id="h2">
+  <input id="q" type="text" placeholder="Buscar vídeos e canais..." autocomplete="off">
+  <button class="btn pri" id="bgo">Buscar</button>
+</div>
+<div id="tabs">
+  <span class="tab on" data-t="home">Início</span><span class="tab" data-t="subs">Inscrições</span><span class="tab" data-t="liked">Curtidos</span><span class="tab" data-t="mine">Playlists</span>
+</div>
+<div id="fbanner">Você abriu o arquivo direto do computador. A busca funciona, mas o YouTube costuma <b>bloquear os vídeos</b> (erro 153) e o login Google não funciona assim. Hospede o arquivo em https (por exemplo, GitHub Pages) para tudo funcionar. <a href="#" id="fbclose">Fechar</a></div>
+<div id="main"><div id="list"></div><div id="status"></div></div>
+
+<div id="player">
+  <div id="pbar"><button class="btn" id="bback">&larr; Voltar</button><div id="ptitle"></div></div>
+  <div id="wrap">
+    <div id="ratio"></div>
+    <div id="yt"></div>
+    <div id="shield"></div>
+    <div id="perr"><div class="box2"><div id="perrtxt"></div><a id="perrlink" href="#" target="_blank">Abrir no YouTube</a></div></div>
+    <div id="ctrl">
+      <button class="cb" id="bplay">Play</button>
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <span id="time">0:00</span>
+      <button class="cb" id="bmute">Som</button>
+      <input id="vol" type="range" min="0" max="100" value="100">
+      <button class="cb" id="bfs">Tela</button>
+    </div>
+  </div>
+  <div id="pinfo"></div>
+</div>
+
+<div id="setup"><div class="box">
+  <h3>Configuração</h3>
+  <ol>
+    <li>Em <a href="https://console.cloud.google.com/" target="_blank">console.cloud.google.com</a>, crie um projeto e ative a <b>YouTube Data API v3</b> (APIs e serviços &gt; Biblioteca).</li>
+    <li>Em <b>Credenciais &gt; Criar credenciais &gt; Chave de API</b>, copie a chave e cole abaixo.</li>
+    <li><b>Login Google (opcional):</b> configure a <i>Tela de permissão OAuth</i> (tipo Externo, seu e-mail como usuário de teste). Depois, em <b>Credenciais &gt; Criar credenciais &gt; ID do cliente OAuth &gt; Aplicativo da Web</b>, coloque em <i>Origens JavaScript autorizadas</i> o endereço abaixo e cole o ID gerado (termina em <code>.apps.googleusercontent.com</code>).</li>
+  </ol>
+  <label>Chave de API</label>
+  <input id="cfgkey" type="text" autocomplete="off">
+  <label>ID do cliente OAuth (opcional)</label>
+  <input id="cfgcid" type="text" autocomplete="off">
+  <p class="hint">Origem deste site (copie para o Google): <b id="orig"></b><br>Se mostrar "null", você abriu o arquivo do disco: o login só funciona em endereço https.</p>
+  <button class="btn pri" id="bsave">Salvar</button>
+  <button class="btn" id="bclose">Fechar</button>
+</div></div>
+
+<script>
+(function(){
+var S={key:'',cid:'',token:'',tab:'home',tokenClient:null,yt:null,ytReady:false,pendingId:null,timer:null,vid:''};
+function ls(k,v){try{if(v===undefined){return localStorage.getItem(k)||''}localStorage.setItem(k,v)}catch(e){return ''}}
+function ss(k,v){try{if(v===undefined){return sessionStorage.getItem(k)||''}sessionStorage.setItem(k,v)}catch(e){return ''}}
+function $(id){return document.getElementById(id)}
+function setText(e,t){while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode(t))}
+S.key=ls('nt_key');S.cid=ls('nt_cid');S.token=ss('nt_tok');
+
+/* ---------- tema (escuro por padrão) ---------- */
+function applyTheme(t){document.documentElement.className=(t==='light')?'light':'dark'}
+var theme=ls('nt_theme')||'dark';applyTheme(theme);
+$('btheme').onclick=function(){theme=(theme==='dark')?'light':'dark';ls('nt_theme',theme);applyTheme(theme)};
+
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.appendChild(document.createTextNode(txt));return e}
+function setStatus(t){setText($('status'),t||'')}
+function clearList(){var l=$('list');while(l.firstChild)l.removeChild(l.firstChild)}
+
+function api(path,params,cb){
+  if(!S.key){showSetup();return}
+  var u='https://www.googleapis.com/youtube/v3/'+path+'?key='+encodeURIComponent(S.key),k;
+  for(k in params){if(params.hasOwnProperty(k))u+='&'+k+'='+encodeURIComponent(params[k])}
+  var x=new XMLHttpRequest();x.open('GET',u,true);
+  if(S.token)x.setRequestHeader('Authorization','Bearer '+S.token);
+  x.onreadystatechange=function(){
+    if(x.readyState!==4)return;
+    var d=null;try{d=JSON.parse(x.responseText)}catch(e){}
+    if(x.status===200&&d)cb(null,d);
+    else{
+      if(x.status===401){S.token='';ss('nt_tok','');updLogin()}
+      cb((d&&d.error&&d.error.message)||('Erro '+x.status+' (sem internet ou chave inválida?)'),null)
+    }
+  };
+  x.send();
+}
+
+function card(title,chan,thumb,onclick,isChan){
+  var c=el('div','card'+(isChan?' chan':''));
+  var t=el('div','thumb');var im=el('img');im.src=thumb;im.alt='';t.appendChild(im);
+  c.appendChild(t);c.appendChild(el('div','ct',title));
+  if(chan)c.appendChild(el('div','cc',chan));
+  c.onclick=onclick;$('list').appendChild(c);
+}
+function thumbOf(sn){var t=(sn&&sn.thumbnails)||{};return (t.medium||t.high||t.default||{}).url||''}
+
+function showItems(items){
+  var i,it,id,sn,n=0;
+  for(i=0;i<items.length;i++){
+    it=items[i];sn=it.snippet;if(!sn)continue;
+    if(it.id&&typeof it.id==='object'&&it.id.channelId&&!it.id.videoId){
+      (function(cid,sn){card(sn.title,'Canal',thumbOf(sn),function(){openChannel(cid)},true)})(it.id.channelId,sn);n++;continue;
+    }
+    id=typeof it.id==='string'?it.id:(it.id&&it.id.videoId)||(sn.resourceId&&sn.resourceId.videoId);
+    if(!id)continue;
+    (function(id,sn){card(sn.title,sn.channelTitle||sn.videoOwnerChannelTitle||'',thumbOf(sn),function(){openVideo(id,sn.title,sn.channelTitle||'')})})(id,sn);n++;
+  }
+  setStatus(n?'':'Nada encontrado.');
+}
+function loadHome(){
+  clearList();setStatus('Carregando...');
+  api('videos',{part:'snippet',chart:'mostPopular',regionCode:'BR',maxResults:24},function(e,d){if(e)return setStatus(e);showItems(d.items)});
+}
+function doSearch(q){
+  if(!q)return;clearList();setStatus('Buscando...');
+  api('search',{part:'snippet',type:'video,channel',q:q,maxResults:24},function(e,d){if(e)return setStatus(e);showItems(d.items)});
+}
+function needLogin(){if(!S.token){clearList();setStatus('Entre com sua conta Google para ver isso.');return true}return false}
+function loadSubs(){
+  if(needLogin())return;clearList();setStatus('Carregando...');
+  api('subscriptions',{part:'snippet',mine:'true',maxResults:50,order:'alphabetical'},function(e,d){
+    if(e)return setStatus(e);var i;
+    for(i=0;i<d.items.length;i++){(function(sn){
+      card(sn.title,'',thumbOf(sn),function(){openChannel(sn.resourceId.channelId)},true)})(d.items[i].snippet)}
+    setStatus(d.items.length?'':'Sem inscrições.');
+  });
+}
+function openChannel(cid){
+  clearList();setStatus('Carregando...');
+  api('channels',{part:'contentDetails',id:cid},function(e,d){
+    if(e||!d.items.length)return setStatus(e||'Canal não encontrado');
+    loadPlaylist(d.items[0].contentDetails.relatedPlaylists.uploads);
+  });
+}
+function loadPlaylist(pid){
+  clearList();setStatus('Carregando...');
+  api('playlistItems',{part:'snippet',playlistId:pid,maxResults:30},function(e,d){if(e)return setStatus(e);showItems(d.items)});
+}
+function loadLiked(){if(needLogin())return;loadPlaylist('LL')}
+function loadMine(){
+  if(needLogin())return;clearList();setStatus('Carregando...');
+  api('playlists',{part:'snippet',mine:'true',maxResults:50},function(e,d){
+    if(e)return setStatus(e);var i;
+    for(i=0;i<d.items.length;i++){(function(it){card(it.snippet.title,'',thumbOf(it.snippet),function(){loadPlaylist(it.id)})})(d.items[i])}
+    setStatus(d.items.length?'':'Sem playlists.');
+  });
+}
+function go(t){
+  S.tab=t;var tabs=document.getElementsByClassName('tab'),i;
+  for(i=0;i<tabs.length;i++)tabs[i].className='tab'+(tabs[i].getAttribute('data-t')===t?' on':'');
+  if(t==='home')loadHome();else if(t==='subs')loadSubs();else if(t==='liked')loadLiked();else loadMine();
+}
+
+/* ---------- Player ---------- */
+function loadYTApi(){
+  if(window.YT&&window.YT.Player){S.ytReady=true;return}
+  var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=function(){showErr(-1)};
+  document.getElementsByTagName('head')[0].appendChild(s);
+}
+window.onYouTubeIframeAPIReady=function(){S.ytReady=true;if(S.pendingId)createPlayer(S.pendingId)};
+function showErr(code){
+  var m;
+  if(code===-1)m='Não foi possível carregar o player do YouTube. Verifique a internet.';
+  else if(code===153||code===150||code===101)m='O YouTube não deixou este vídeo tocar aqui (erro '+code+'). Isso acontece quando o dono bloqueia o vídeo fora do YouTube ou quando a página está aberta como arquivo do computador (sem https).';
+  else if(code===100)m='Vídeo não encontrado ou privado (erro 100).';
+  else m='Não foi possível reproduzir este vídeo (erro '+code+').';
+  setText($('perrtxt'),m);$('perrlink').href='https://www.youtube.com/watch?v='+S.vid;
+  $('perr').style.display='block';
+}
+function createPlayer(id){
+  var holder=$('yt');holder.innerHTML='';var d=document.createElement('div');d.id='ytp';holder.appendChild(d);
+  var pv={controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,autoplay:1};
+  if(location.protocol==='http:'||location.protocol==='https:')pv.origin=location.protocol+'//'+location.host;
+  S.yt=new YT.Player('ytp',{
+    width:'100%',height:'100%',videoId:id,playerVars:pv,
+    events:{
+      onReady:function(e){e.target.setPlaybackRate(1);e.target.playVideo();startTimer()},
+      onStateChange:function(e){setText($('bplay'),e.data===1?'Pausa':'Play')},
+      onPlaybackRateChange:function(e){if(e.data!==1)e.target.setPlaybackRate(1)}, /* bloqueia 2x */
+      onError:function(e){showErr(e.data)}
+    }
+  });
+}
+function openVideo(id,title,chan){
+  S.vid=id;$('perr').style.display='none';
+  $('player').style.display='block';document.body.style.overflow='hidden';
+  setText($('ptitle'),title);setText($('pinfo'),title+(chan?' — '+chan:''));
+  if(S.yt&&S.yt.loadVideoById){S.yt.loadVideoById(id);S.yt.setPlaybackRate(1);startTimer()}
+  else if(S.ytReady){createPlayer(id)}else{S.pendingId=id;loadYTApi()}
+}
+function closePlayer(){
+  if(S.yt&&S.yt.stopVideo)S.yt.stopVideo();
+  $('player').style.display='none';document.body.style.overflow='';$('wrap').className='';
+  if(S.timer){clearInterval(S.timer);S.timer=null}
+}
+function fmt(s){s=Math.floor(s||0);var m=Math.floor(s/60),h=Math.floor(m/60),ss=s%60;m=m%60;return (h?h+':'+(m<10?'0':''):'')+m+':'+(ss<10?'0':'')+ss}
+var seeking=false;
+function startTimer(){
+  if(S.timer)clearInterval(S.timer);
+  S.timer=setInterval(function(){
+    if(!S.yt||!S.yt.getCurrentTime)return;
+    var c=S.yt.getCurrentTime(),d=S.yt.getDuration();
+    if(!seeking&&d)$('seek').value=Math.round(c/d*1000);
+    setText($('time'),fmt(c)+' / '+fmt(d));
+    if(S.yt.getPlaybackRate&&S.yt.getPlaybackRate()!==1)S.yt.setPlaybackRate(1);
+  },500);
+}
+function togglePlay(){if(!S.yt||!S.yt.getPlayerState)return;S.yt.getPlayerState()===1?S.yt.pauseVideo():S.yt.playVideo()}
+/* A camada transparente captura todos os toques: segurar NÃO ativa 2x (o iframe nunca recebe o toque) */
+var sh=$('shield');
+sh.onclick=togglePlay;
+sh.oncontextmenu=function(){return false};
+$('bplay').onclick=togglePlay;
+$('seek').onmousedown=$('seek').ontouchstart=function(){seeking=true};
+$('seek').onchange=function(){
+  if(S.yt&&S.yt.getDuration)S.yt.seekTo(this.value/1000*S.yt.getDuration(),true);seeking=false;
+};
+$('vol').oninput=function(){if(S.yt&&S.yt.setVolume){S.yt.setVolume(+this.value);if(S.yt.isMuted()&&+this.value>0)S.yt.unMute()}};
+$('bmute').onclick=function(){if(!S.yt||!S.yt.isMuted)return;if(S.yt.isMuted()){S.yt.unMute();setText(this,'Som')}else{S.yt.mute();setText(this,'Mudo')}};
+$('bfs').onclick=function(){
+  var w=$('wrap');
+  var rf=w.requestFullscreen||w.webkitRequestFullscreen||w.mozRequestFullScreen||w.msRequestFullscreen;
+  var fe=document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement;
+  if(fe){var ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen;if(ex)ex.call(document);return}
+  if(rf){try{rf.call(w);return}catch(e){}}
+  w.className=(w.className==='fs')?'':'fs'; /* alternativa p/ aparelhos antigos */
+};
+$('bback').onclick=closePlayer;
+
+/* ---------- Login Google ---------- */
+function updLogin(){setText($('blogin'),S.token?'Sair':'Entrar')}
+function initGIS(){
+  if(!S.cid||S.tokenClient)return;
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return;
+  S.tokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:S.cid,scope:'https://www.googleapis.com/auth/youtube.readonly',
+    callback:function(r){if(r&&r.access_token){S.token=r.access_token;ss('nt_tok',S.token);updLogin();go(S.tab)}}
+  });
+}
+function loadGIS(){
+  if(!S.cid)return;var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=initGIS;document.getElementsByTagName('head')[0].appendChild(s);
+}
+$('blogin').onclick=function(){
+  if(S.token){
+    try{if(window.google)google.accounts.oauth2.revoke(S.token,function(){})}catch(e){}
+    S.token='';ss('nt_tok','');updLogin();go(S.tab);return;
+  }
+  if(!S.cid){showSetup();return}
+  initGIS();
+  if(S.tokenClient)S.tokenClient.requestAccessToken({prompt:''});
+  else alert('A biblioteca de login do Google não carregou. Use um endereço https e um navegador mais novo.');
+};
+
+/* ---------- Config ---------- */
+function showSetup(){$('cfgkey').value=S.key;$('cfgcid').value=S.cid;setText($('orig'),location.origin||location.protocol);$('setup').style.display='block'}
+$('bcfg').onclick=showSetup;
+$('bclose').onclick=function(){$('setup').style.display='none'};
+$('bsave').onclick=function(){
+  S.key=$('cfgkey').value.replace(/\s/g,'');S.cid=$('cfgcid').value.replace(/\s/g,'');
+  ls('nt_key',S.key);ls('nt_cid',S.cid);$('setup').style.display='none';
+  loadGIS();go(S.tab);
+};
+
+/* ---------- Eventos gerais ---------- */
+$('bgo').onclick=function(){doSearch($('q').value)};
+$('q').onkeydown=function(e){if((e.keyCode||e.which)===13)doSearch(this.value)};
+$('logo').onclick=function(){go('home')};
+var tb=document.getElementsByClassName('tab'),i;
+for(i=0;i<tb.length;i++){tb[i].onclick=function(){go(this.getAttribute('data-t'))}}
+
+/* No APK (WebView) o Google bloqueia o login: esconde o que depende dele */
+var isWV=/; wv\)|Version\/\d+\.\d+ Chrome/.test(navigator.userAgent);
+if(isWV){$('blogin').style.display='none';
+  for(var z=0;z<tb.length;z++){var tv=tb[z].getAttribute('data-t');if(tv==='subs'||tv==='liked'||tv==='mine')tb[z].style.display='none'}}
+if(location.protocol==='file:'&&!isWV){$('fbanner').style.display='block'}
+$('fbclose').onclick=function(){$('fbanner').style.display='none';return false};
+
+updLogin();loadGIS();
+if(!S.key){setStatus('Toque em Config para colocar sua chave da API.');showSetup()}else go('home');
+})();
+</script>
+</body>
+</html>
